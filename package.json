@@ -1,0 +1,82 @@
+{
+  "name": "windeck-explorer",
+  "version": "1.4.1",
+  "description": "Windows File Explorer replacement with Project-Isolated Pin Workspaces, Pin Tab Groups, Side Preview Panel, and macOS Column View",
+  "author": "WinDeck",
+  "main": "src/main/main.js",
+  "scripts": {
+    "build:native": "powershell -ExecutionPolicy Bypass -File native/build-native.ps1",
+    "build:exe": "npm run build:native && electron-builder --win nsis",
+    "start": "electron .",
+    "test": "node tests/run-tests.js"
+  },
+  "build": {
+    "appId": "com.windeck.explorer",
+    "productName": "WinDeck Explorer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!TestSandbox/**",
+      "!tests/**",
+      "!native/**",
+      "!scripts/**",
+      "!dist/**"
+    ],
+    "extraResources": [
+      {
+        "from": "native/bin",
+        "to": "native/bin",
+        "filter": [
+          "*.exe"
+        ]
+      },
+      {
+        "from": "scripts",
+        "to": "scripts",
+        "filter": [
+          "*.ps1",
+          "*.bat"
+        ]
+      },
+      {
+        "from": "assets",
+        "to": "assets",
+        "filter": [
+          "*.ico",
+          "*.png"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "WinDeck-Explorer-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WinDeck Explorer",
+      "runAfterFinish": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "include": "scripts/installer-hooks.nsh"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.18.0"
+  }
+}

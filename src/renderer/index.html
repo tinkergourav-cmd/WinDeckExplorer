@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' windeck-thumb: windeck-media:; style-src 'self' 'unsafe-inline'; img-src 'self' windeck-thumb: windeck-media: data:; media-src 'self' windeck-media:; frame-src 'self' windeck-media:; object-src 'self' windeck-media:;" />
+  <title>WinDeck Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ROW 1: PROJECT + ITS TABS -->
+    <header class="topbar no-select">
+      <div class="project-switcher-wrap" id="project-switcher-wrap">
+          <button id="btn-project-switcher" class="project-btn" title="Switch project: its tabs and pins change together (Alt+O)">
+            <span id="active-project-dot" class="proj-dot blue"></span>
+            <span id="active-project-name" class="proj-name-text truncate">General Workspace</span>
+            <span id="active-project-count" class="pill-count">0</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <div id="project-dropdown" class="dropdown from-left hidden">
+            <div class="dropdown-head">
+              <div class="dropdown-title">Project Workspaces</div>
+              <div class="dropdown-sub">Each project keeps its own tabs and pins</div>
+            </div>
+            <div id="project-list" class="dropdown-list"></div>
+            <div class="dropdown-foot">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+                <input id="chk-auto-jump-root" type="checkbox" />
+                <span>Jump to root folder</span>
+              </label>
+              <button id="btn-new-project" class="btn btn-primary">+ New Project</button>
+            </div>
+          </div>
+        </div>
+      <div class="topbar-left">
+        <div id="explorer-tabs" class="explorer-tabs"></div>
+        <button id="btn-new-tab" class="icon-btn" title="New Explorer Tab (Ctrl+T)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-exit-focus" class="btn hidden" title="Bring the file list back">Show files</button>
+      </div>
+    </header>
+
+    <!-- ROW 2: BACK / FORWARD, ADDRESS, SEARCH -->
+    <div class="exp-nav-bar">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <button id="btn-sidebar-toggle" class="icon-btn" title="Show or hide the left panel (Ctrl+B)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+            </button>
+            <div class="menu-wrap" id="places-wrap">
+              <button id="btn-places" data-menu-btn class="btn btn-ghost" title="Folders and drives (Alt+1 to Alt+9)"><span>Places</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div id="places-dropdown" class="dropdown left-align hidden" data-autoclose>
+                <div id="quick-places-strip" class="dropdown-list places-list"></div>
+              </div>
+            </div>
+            <button id="btn-back" class="icon-btn" title="Back (Alt+Left or Mouse Back)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="btn-forward" class="icon-btn" title="Forward (Alt+Right or Mouse Forward)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button id="btn-up" class="icon-btn" title="Up one folder (Alt+Up or Backspace)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <button id="btn-refresh" class="icon-btn" title="Refresh (F5)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            </button>
+          </div>
+
+          <div id="path-bar-wrap" class="path-bar-wrap" title="Click empty space or press Alt+D / Ctrl+L / F4">
+            <div id="breadcrumbs" class="breadcrumbs"></div>
+            <input id="path-input" class="path-input hidden" type="text" spellcheck="false" />
+            <button id="btn-copy-cur-path" class="icon-btn" style="width:24px;height:24px;flex-shrink:0;" title="Copy current folder path (1 click)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="explorer-search" class="search-input" type="text" placeholder="Search (Ctrl+F)..." />
+            <button id="btn-search-deep" class="search-mode-btn" title="Toggle recursive subfolder search">Sub</button>
+          </div>
+        </div>
+
+    <!-- ROW 3: COMMANDS (file commands appear only while something is selected) -->
+    <div class="exp-toolbar no-select" id="exp-toolbar">
+      <div class="toolbar-group">
+        <div class="menu-wrap" id="new-menu-wrap">
+              <button id="btn-new-menu" class="btn" title="Create New Folder or File">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                <span>New</span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="new-dropdown" class="dropdown left-align hidden">
+                <div class="dropdown-list">
+                  <button id="act-new-folder" class="ctx-item"><span>New Folder</span><span style="color:var(--muted);">Ctrl+Shift+N</span></button>
+                  <button id="act-new-txt" class="ctx-item"><span>New Text File (.txt)</span></button>
+                  <button id="act-new-md" class="ctx-item"><span>New Markdown (.md)</span></button>
+                  <button id="act-new-json" class="ctx-item"><span>New JSON (.json)</span></button>
+                  <div class="ctx-divider"></div>
+                  <button id="act-new-custom" class="ctx-item"><span>New Custom File...</span></button>
+                </div>
+              </div>
+            </div>
+
+        <div class="menu-wrap" id="view-menu-wrap">
+          <button id="btn-view-menu" data-menu-btn class="btn" title="How files are shown (Ctrl+Mouse Wheel also changes it)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <span>View</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="view-dropdown" class="dropdown left-align hidden" data-autoclose>
+            <div class="dropdown-list">
+                  <button data-expview="details" class="ctx-item menu-row exp-view-btn"><span class="menu-check">&#10003;</span><span>List</span><kbd>Ctrl+Shift+5</kbd></button>
+                  <button data-expview="columns" class="ctx-item menu-row exp-view-btn"><span class="menu-check">&#10003;</span><span>Columns</span><kbd>Ctrl+Shift+6</kbd></button>
+                  <button data-expview="tiles" class="ctx-item menu-row exp-view-btn"><span class="menu-check">&#10003;</span><span>Tiles</span><kbd>Ctrl+Shift+4</kbd></button>
+                  <button data-expview="md-icons" class="ctx-item menu-row exp-view-btn"><span class="menu-check">&#10003;</span><span>Medium icons</span><kbd>Ctrl+Shift+3</kbd></button>
+                  <button data-expview="lg-icons" class="ctx-item menu-row exp-view-btn"><span class="menu-check">&#10003;</span><span>Large icons</span><kbd>Ctrl+Shift+2</kbd></button>
+                  <button data-expview="xl-icons" class="ctx-item menu-row exp-view-btn"><span class="menu-check">&#10003;</span><span>Extra large icons</span><kbd>Ctrl+Shift+1</kbd></button>
+              <div class="ctx-divider"></div>
+              <button id="btn-reset-columns" class="ctx-item menu-row"><span class="menu-check"></span><span>Reset column widths</span></button>
+            </div>
+          </div>
+        </div>
+        <button id="btn-thumb-fit" class="btn hidden" title="Auto adapts each card's width to the file's real aspect ratio (16:9 wide, 9:16 tall, 1:1 square); Grid uses equal-width tiles">Auto</button>
+        <button id="btn-group-date" class="btn" title="Group files by date (Today, Yesterday, Last week...) (Ctrl+G). Always on for Downloads until you turn it off">Group by date</button>
+        <button id="btn-paste" class="btn" title="Paste (Ctrl+V)">Paste</button>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-ctx when-none">
+          <button id="btn-pin-cur-perm" class="btn" title="Pin the open folder permanently (Alt+K)">Pin Folder</button>
+          <button id="btn-pin-cur-today" class="btn amber-text" title="Pin the open folder for This Week, 7 days (Alt+Shift+K)">This Week</button>
+        </div>
+        <div class="toolbar-ctx when-selected">
+          <button id="btn-copy" class="btn" title="Copy (Ctrl+C)">Copy</button>
+          <button id="btn-cut" class="btn" title="Cut (Ctrl+X)">Cut</button>
+          <button id="btn-rename" class="btn" title="Rename Inline (F2)">Rename</button>
+          <button id="btn-pin-selected" class="btn" title="Pin the selected items permanently (Alt+K)">Pin</button>
+          <button id="btn-pin-selected-week" class="btn amber-text" title="Pin the selected items for This Week, 7 days (Alt+Shift+K)">Week</button>
+          <button id="btn-delete" class="btn danger-text" title="Move to Recycle Bin (Delete)">Delete</button>
+        </div>
+      </div>
+
+      <div class="toolbar-group toolbar-right">
+        <button id="btn-open-win-explorer" class="btn" title="Open this exact folder in Windows File Explorer (Alt+W)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11h5v5"/><path d="m11 17 6-6"/></svg>
+          <span class="tb-label">Windows Explorer</span>
+        </button>
+        <button id="btn-open-rusty" class="btn" title="Open this exact folder in RustyFiles (Alt+R)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 3h10v10H3z"/></svg>
+          <span class="tb-label">RustyFiles</span>
+        </button>
+        <div class="toolbar-sep"></div>
+        <button id="btn-preview-toggle" class="btn" title="Show or hide the preview (Alt+P)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+          <span class="tb-label">Preview</span>
+        </button>
+        <div class="menu-wrap" id="more-menu-wrap">
+          <button id="btn-more-menu" data-menu-btn class="icon-btn" title="More">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
+          <div id="more-dropdown" class="dropdown hidden" data-autoclose>
+            <div class="dropdown-list more-list">
+              <button id="btn-undo" class="ctx-item menu-row" title="Undo (Ctrl+Z)" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg><span>Undo</span><kbd>Ctrl+Z</kbd></button>
+              <button id="btn-redo" class="ctx-item menu-row" title="Redo (Ctrl+Y)" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg><span>Redo</span><kbd>Ctrl+Y</kbd></button>
+              <div class="ctx-divider"></div>
+              <button id="btn-open-with" class="ctx-item menu-row" title="Open with another app..."><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>Open with another app</span></button>
+              <button id="btn-zip" class="ctx-item menu-row" title="Compress selected file(s) to ZIP"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg><span>Compress to ZIP</span></button>
+              <button id="btn-color-picker" class="ctx-item menu-row" title="Pick any color on screen (copies HEX to clipboard)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg><span>Pick a color from the screen</span><span id="color-picker-dot" style="width:9px;height:9px;border-radius:999px;background:var(--primary);display:none;border:1px solid var(--border-strong);"></span></button>
+              <div class="ctx-divider"></div>
+              <div class="menu-caption">Panel layout</div>
+              <div class="segmented layout-seg"><button data-layout="split" class="seg-btn layout-btn" title="Files, with pins on the right">Split</button><button data-layout="wide-pins" class="seg-btn layout-btn" title="Bigger pin board">Big Pins</button><button data-layout="bottom" class="seg-btn layout-btn" title="Pins below the files">Bottom</button><button data-layout="pins-only" class="seg-btn layout-btn" title="Only pins">Focus</button><button data-layout="explorer-only" class="seg-btn layout-btn" title="Only files">Explorer</button></div>
+              <div class="ctx-divider"></div>
+              <button id="btn-shortcuts" class="ctx-item menu-row" title="Keyboard Shortcuts (F1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Keyboard shortcuts</span><kbd>F1</kbd></button>
+              <button id="btn-settings" class="ctx-item menu-row" title="Settings &amp; Default Windows Explorer"><span class="status-dot" id="default-status-dot"></span><span>Settings</span><span id="default-status-label" class="menu-note"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <main id="workspace-main" class="workspace-main">
+      <section id="explorer-zone" class="explorer-zone">
+        <div class="exp-inner-body">
+          <aside id="sidebar-drawer" class="sidebar-drawer hidden no-select">
+            <div><div class="nav-section-title">Quick Places</div><div id="nav-system"></div></div>
+            <div><div class="nav-section-title">Drives</div><div id="nav-drives"></div></div>
+          </aside>
+
+          <div class="exp-files-col">
+            <div id="explorer-items" class="exp-items" tabindex="0"></div>
+          </div>
+        </div>
+
+        <div class="pane-footer no-select">
+          <span id="exp-status-left">Ready</span>
+          <span id="exp-status-right" class="truncate">Click to preview · Space QuickLook · Double-click open · Mouse Back/Fwd</span>
+        </div>
+      </section>
+
+      <div id="splitter" class="splitter" title="Drag to resize"></div>
+
+      <!-- ONE SIDE PANEL: PINS / PREVIEW -->
+      <aside id="side-panel" class="side-panel">
+        <div id="side-switch" class="side-switch no-select">
+          <div class="segmented">
+            <button id="btn-side-pins" class="seg-btn">Pins</button>
+            <button id="btn-side-preview" class="seg-btn">Preview</button>
+          </div>
+          <button id="btn-side-both" class="btn btn-ghost" title="Show pins and preview together">Both</button>
+        </div>
+        <aside id="preview-pane" class="preview-pane">
+            <div class="preview-head no-select">
+              <span style="font-weight:700;font-size:12px;">Preview</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button id="btn-preview-color-picker" class="btn" style="padding:2px 7px;font-size:11px;gap:4px;" title="Pick any color on screen (copies HEX to clipboard)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+                  <span id="pv-color-dot" style="width:9px;height:9px;border-radius:999px;background:var(--primary);display:none;border:1px solid var(--border-strong);"></span>
+                  <span>Pick</span>
+                </button>
+                <button id="btn-preview-quicklook" class="icon-btn" style="width:24px;height:24px;" title="Fullscreen QuickLook (Space)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <button id="btn-preview-close" class="icon-btn" style="width:24px;height:24px;" title="Hide Preview Panel (Alt+P)">&times;</button>
+              </div>
+            </div>
+            <div id="preview-pane-body" class="preview-body"></div>
+          </aside>
+        <div id="preview-splitter" class="preview-splitter" title="Drag to resize"></div>
+        <section id="pin-workbench" class="pin-workbench">
+        <!-- Row 1: Single Crisp 40px Header (NO wrapping!) -->
+        <div class="wb-header no-select">
+          <div class="wb-title-row">
+            <span id="wb-project-dot" class="proj-dot blue"></span>
+            <span id="wb-project-title" class="wb-title truncate">General Workspace</span>
+          </div>
+          <div class="wb-controls">
+            <div class="segmented" title="Pin View Mode">
+              <button data-pinview="icons" class="seg-btn pin-view-btn" title="Large Icon Cards">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              </button>
+              <button data-pinview="compact" class="seg-btn pin-view-btn" title="Compact Multi-Column Grid">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="4" height="4"/><rect x="10" y="3" width="4" height="4"/><rect x="17" y="3" width="4" height="4"/><rect x="3" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="17" y="10" width="4" height="4"/><rect x="3" y="17" width="4" height="4"/><rect x="10" y="17" width="4" height="4"/><rect x="17" y="17" width="4" height="4"/></svg>
+              </button>
+              <button data-pinview="list" class="seg-btn pin-view-btn" title="Clean Full-Width List">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+              </button>
+            </div>
+            <select id="pin-filter-select" class="filter-select" title="Filter pins">
+              <option value="all">All</option>
+              <option value="today">This Week</option>
+              <option value="permanent">Permanent</option>
+              <option value="folder">Folders</option>
+              <option value="file">Files</option>
+            </select>
+            <button id="btn-pin-search-toggle" class="icon-btn" style="width:26px;height:26px;" title="Search pins in this project">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Single-Line Pin Tabs + Square "+" Button + Compact Filter Select -->
+        <div class="pin-tabs-bar no-select">
+          <div id="pin-tabs-strip" class="pin-tabs-strip"></div>
+          <div class="wb-tab-actions">
+            <button id="btn-add-pin-tab" class="icon-btn" style="width:24px;height:24px;" title="Add a new Pin Tab group">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable Pin Search (Hidden by default to keep UI clean!) -->
+        <div id="wb-search-bar" class="wb-search-bar hidden">
+          <input id="pin-search" class="text-input" style="padding:5px 9px;" type="text" placeholder="Filter pins in active project..." />
+          <button id="btn-pin-search-close" class="icon-btn" style="width:24px;height:24px;">&times;</button>
+        </div>
+
+        <!-- Flat, Airy Pin Board -->
+        <div class="pin-board-scroll" data-drop-scope="permanent">
+          <!-- Today Section (Collapses to sleek 34px drop-strip when empty!) -->
+          <div id="today-wrap" data-drop-scope="today"></div>
+
+          <!-- Permanent Project Pins -->
+          <div id="section-permanent" class="pin-group" data-drop-scope="permanent">
+            <div class="group-head no-select">
+              <span class="group-label">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                <span>Permanent</span>
+                <span id="count-permanent" class="pill-count">0</span>
+              </span>
+            </div>
+            <div id="pins-permanent-container"></div>
+          </div>
+        </div>
+
+        <div class="pane-footer no-select">
+          <span id="wb-footer-info" class="truncate">Isolated to project</span>
+          <span>Hover pin for actions</span>
+        </div>
+      </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- CONTEXT MENU & CASCADING SUBMENU -->
+  <div id="context-menu" class="context-menu hidden no-select"></div>
+  <div id="context-submenu" class="context-menu context-submenu hidden no-select"></div>
+
+  <!-- STANDARD MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modal-title" class="modal-title">Dialog</span>
+        <button id="modal-close" class="icon-btn">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot">
+        <button id="modal-cancel" class="btn">Cancel</button>
+        <button id="modal-confirm" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPACEBAR QUICKLOOK OVERLAY -->
+  <div id="quicklook-backdrop" class="modal-backdrop hidden">
+    <div class="quicklook-box">
+      <div class="modal-head no-select">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span id="ql-title" class="modal-title truncate">QuickLook</span>
+          <span id="ql-meta" class="badge"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button id="ql-prev" class="btn" title="Previous (Left Arrow)">&larr;</button>
+          <button id="ql-next" class="btn" title="Next (Right Arrow)">&rarr;</button>
+          <button id="ql-open" class="btn btn-primary">Open</button>
+          <button id="ql-open-with" class="btn">Open with another app...</button>
+          <button id="ql-close" class="icon-btn" title="Close (Space or Esc)">&times;</button>
+        </div>
+      </div>
+      <div id="quicklook-content" class="quicklook-content"></div>
+    </div>
+  </div>
+
+  <!-- MARQUEE DRAG-SELECTION BOX & FLOATING DRAG ACTION PILL -->
+  <div id="selection-marquee" class="selection-marquee hidden"></div>
+  <div id="drag-pill" class="drag-pill hidden no-select"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"><div id="toast-inner" class="toast-inner"></div></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

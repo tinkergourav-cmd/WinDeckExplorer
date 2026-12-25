@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# Local design mockups and screenshots
+design-preview/
+*.log
+state.json
+.env*
+.claude/
